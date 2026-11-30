@@ -180,7 +180,7 @@ jobs:
             echo "COMMITS_TO_ANALYZE: ${COMMITS}"
           } | npx -y @anthropic-ai/claude-code \
             --print \
-            --model claude-sonnet-4-6-v1 \
+            --model claude-sonnet-4-6 \
             --max-turns 40 \
             --allowedTools "Read,Edit,Glob,Grep,Bash(git log:*),Bash(git diff:*)"
 

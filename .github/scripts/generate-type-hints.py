@@ -144,9 +144,8 @@ def generate_hints_for_file(
     prompt = build_prompt(file_path, source, functions)
 
     response = client.messages.create(
-        model="claude-haiku-4-5-20250514",
+        model="claude-haiku-4-5",
         max_tokens=8000,
-        temperature=0,
         messages=[{"role": "user", "content": prompt}],
     )
 
@@ -245,7 +244,7 @@ def main():
     result = {
         "functions_annotated": all_annotations,
         "_metadata": {
-            "model": "claude-haiku-4-5-20250514",
+            "model": "claude-haiku-4-5",
             "input_tokens": total_input_tokens,
             "output_tokens": total_output_tokens,
             "total_tokens": total_input_tokens + total_output_tokens,
