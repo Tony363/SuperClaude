@@ -7,48 +7,70 @@ from setup.components.agents import AgentsComponent
 REPO_SKILLS = (Path(__file__).resolve().parents[2] / ".claude" / "skills").resolve()
 
 
-def _installed(tmp_path, monkeypatch) -> AgentsComponent:
+def _linked(tmp_path, monkeypatch) -> AgentsComponent:
+    # Unit-level: install() refuses /tmp targets, which is where CI keeps tmp_path.
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setattr("setup.utils.logger._global_logger", None)
     component = AgentsComponent(install_dir=tmp_path / ".claude")
-    assert component.install({})
+    component._link_skills()
     return component
 
 
-def test_install_links_skills_from_checkout(tmp_path, monkeypatch):
-    component = _installed(tmp_path, monkeypatch)
+def _add_user_skills(skills: Path) -> None:
+    for name in ("agent-mine", "learned", "my-skill"):
+        (skills / name).mkdir()
+        (skills / name / "SKILL.md").write_text("mine", encoding="utf-8")
+    (skills / "README.md").write_text("mine", encoding="utf-8")
+
+
+def test_link_skills_links_each_shipped_skill_to_the_checkout(tmp_path, monkeypatch):
+    _linked(tmp_path, monkeypatch)
     links = sorted((tmp_path / ".claude" / "skills").iterdir())
 
     assert any(link.name.startswith("sc-") for link in links)
     for link in links:
         assert link.is_symlink() and link.resolve().parent == REPO_SKILLS
         assert (link / "SKILL.md").is_file()
-    assert component.validate_installation() == (True, [])
-
-    links[0].unlink()
-    valid, errors = component.validate_installation()
-    assert not valid and any("not linked" in e for e in errors)
 
 
-def test_uninstall_keeps_other_skills(tmp_path, monkeypatch):
-    component = _installed(tmp_path, monkeypatch)
+def test_validation_flags_a_missing_skill_link(tmp_path, monkeypatch):
+    component = _linked(tmp_path, monkeypatch)
+    component.install_component_subdir.mkdir(parents=True)
+
+    def skill_errors():
+        return [e for e in component.validate_installation()[1] if "not linked" in e]
+
+    assert skill_errors() == []
+    next((tmp_path / ".claude" / "skills").iterdir()).unlink()
+    assert len(skill_errors()) == 1
+
+
+def test_uninstall_removes_only_skill_links(tmp_path, monkeypatch):
+    component = _linked(tmp_path, monkeypatch)
     skills = tmp_path / ".claude" / "skills"
-    for name in ("agent-mine", "learned", "my-skill"):
-        (skills / name).mkdir()
-        (skills / name / "SKILL.md").write_text("mine", encoding="utf-8")
+    _add_user_skills(skills)
 
-    assert component.uninstall()
+    component._uninstall_skills()
 
-    assert sorted(p.name for p in skills.iterdir()) == ["agent-mine", "learned", "my-skill"]
+    assert sorted(p.name for p in skills.iterdir()) == [
+        "README.md",
+        "agent-mine",
+        "learned",
+        "my-skill",
+    ]
 
 
 def test_clean_removes_only_skill_links(tmp_path, monkeypatch):
-    _installed(tmp_path, monkeypatch)
+    _linked(tmp_path, monkeypatch)
     skills = tmp_path / ".claude" / "skills"
-    (skills / "agent-mine").mkdir()
-    (skills / "README.md").write_text("mine", encoding="utf-8")
+    _add_user_skills(skills)
     args = argparse.Namespace(install_dir=tmp_path / ".claude", dry_run=False, force=False)
 
     CleanCommand(args).clean_superclaude()
 
-    assert sorted(p.name for p in skills.iterdir()) == ["README.md", "agent-mine"]
+    assert sorted(p.name for p in skills.iterdir()) == [
+        "README.md",
+        "agent-mine",
+        "learned",
+        "my-skill",
+    ]
