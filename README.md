@@ -489,7 +489,7 @@ git submodule add https://github.com/Tony363/SuperClaude.git SuperClaude
 
 ### Install into Claude Code
 
-From the repo root (Python 3.10+):
+From the SuperClaude checkout (the clone or the submodule directory), with Python 3.10+:
 
 ```bash
 python -m SuperClaude install                    # asks which components to install into ~/.claude
@@ -499,7 +499,7 @@ python -m SuperClaude install --dry-run          # preview the plan
 
 The installer backs up `~/.claude`, copies the framework docs (`CLAUDE_CORE.md`, `RULES_*.md`, `FLAGS.md`, ...) and the core agents into it, and adds `@` imports for the docs to `~/.claude/CLAUDE.md`. Use `update`, `uninstall`, `backup` and `clean` the same way.
 
-The `/sc:*` commands are the skills in `.claude/skills/`, which Claude Code loads when you run it inside this repo.
+The installer does not copy the skills in `.claude/skills/`, including the 26 `sc-*` command skills; Claude Code loads them when you run it inside this repo.
 
 ### Optional: Python Dependencies
 
