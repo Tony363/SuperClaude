@@ -22,7 +22,7 @@ class CommandsComponent(Component):
         return {
             "name": "commands",
             "version": __version__,
-            "description": "SuperClaude slash command definitions",
+            "description": "The sc-* command skills (linked by the agents component)",
             "category": "commands",
         }
 
@@ -151,7 +151,7 @@ class CommandsComponent(Component):
 
     def get_dependencies(self) -> list[str]:
         """Get dependencies"""
-        return ["core"]
+        return ["core", "agents"]  # the commands are skills, which the agents component links
 
     def update(self, config: dict[str, Any]) -> bool:
         """Update commands component"""

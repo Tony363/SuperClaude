@@ -396,7 +396,7 @@ def main():
     templates_path = args.templates_path
     if not templates_path:
         # Look for templates relative to this script
-        script_dir = Path(__file__).parent.parent.parent.parent.parent
+        script_dir = Path(__file__).resolve().parent.parent.parent.parent.parent
         templates_path = script_dir / "templates" / "workflows"
 
     if not templates_path.exists():

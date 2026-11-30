@@ -51,7 +51,7 @@ from typing import Any
 #
 #   Risk: Low - Path is compile-time constant, not runtime user input.
 #   Mitigation: ImportError handling provides graceful degradation.
-sys.path.insert(0, str(Path(__file__).parents[4]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 
 try:
     from core.loop_orchestrator import LoopOrchestrator

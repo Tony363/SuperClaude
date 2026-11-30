@@ -506,8 +506,13 @@ def perform_installation(
         registry = ComponentRegistry(PROJECT_ROOT / "setup" / "components")
         registry.discover_components()
 
+        # Resolve dependencies first: the installer needs instances for them too
+        ordered_components = registry.resolve_dependencies(components)
+
         # Create component instances
-        component_instances = registry.create_component_instances(components, args.install_dir)
+        component_instances = registry.create_component_instances(
+            ordered_components, args.install_dir
+        )
 
         if not component_instances:
             logger.error("No valid component instances created")
@@ -515,9 +520,6 @@ def perform_installation(
 
         # Register components with installer
         installer.register_components(list(component_instances.values()))
-
-        # Resolve dependencies
-        ordered_components = registry.resolve_dependencies(components)
 
         # Setup progress tracking
         progress = ProgressBar(total=len(ordered_components), prefix="Installing: ", suffix="")
