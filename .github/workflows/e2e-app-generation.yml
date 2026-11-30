@@ -151,6 +151,8 @@ jobs:
       - name: Setup Rust
         if: matrix.language == 'rust'
         uses: dtolnay/rust-toolchain@3c5f7ea28cd621ae0bf5283f0e981fb97b8a7af9  # stable
+        with:
+          toolchain: stable
 
       - name: Install dependencies
         run: |
@@ -192,6 +194,7 @@ jobs:
           fi
 
       - name: Rename result for run number
+        if: matrix.run != 1
         run: |
           # Rename result directory to include actual run number
           if [[ -d "artifacts/e2e/result-${{ matrix.app }}-run1" ]]; then
