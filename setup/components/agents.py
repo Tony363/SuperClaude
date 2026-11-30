@@ -88,14 +88,15 @@ class AgentsComponent(Component):
     KNOWN_SKILL_PREFIXES = ("sc-", "agent-")
     KNOWN_SKILL_DIRS = ("ask", "ask-multi")
 
-    def _source_skill_dirs(self) -> list[Path]:
+    @classmethod
+    def source_skill_dirs(cls) -> list[Path]:
         """Skill directories this checkout ships in .claude/skills/."""
         skills_root = (Path(__file__).parent.parent.parent / ".claude" / "skills").resolve()
         return sorted(
             d
             for d in skills_root.iterdir()
             if (d / "SKILL.md").is_file()
-            and (d.name.startswith(self.KNOWN_SKILL_PREFIXES) or d.name in self.KNOWN_SKILL_DIRS)
+            and (d.name.startswith(cls.KNOWN_SKILL_PREFIXES) or d.name in cls.KNOWN_SKILL_DIRS)
         )
 
     def _link_skills(self) -> None:
@@ -105,7 +106,7 @@ class AgentsComponent(Component):
         """
         skills_dir = self.install_dir / "skills"
         skills_dir.mkdir(parents=True, exist_ok=True)
-        for source in self._source_skill_dirs():
+        for source in self.source_skill_dirs():
             target = skills_dir / source.name
             if target.is_symlink():
                 target.unlink()
@@ -123,7 +124,7 @@ class AgentsComponent(Component):
         """
         skills_dir = self.install_dir / "skills"
         removed = 0
-        for source in self._source_skill_dirs():
+        for source in self.source_skill_dirs():
             target = skills_dir / source.name
             if target.is_symlink():
                 target.unlink()
@@ -370,7 +371,7 @@ class AgentsComponent(Component):
 
         skills_dir = self.install_dir / "skills"
         unlinked = [
-            s.name for s in self._source_skill_dirs() if (skills_dir / s.name).resolve() != s
+            s.name for s in self.source_skill_dirs() if (skills_dir / s.name).resolve() != s
         ]
         if unlinked:
             errors.append(f"Skills not linked from this checkout: {unlinked}")

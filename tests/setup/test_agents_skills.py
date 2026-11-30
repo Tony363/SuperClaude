@@ -1,5 +1,7 @@
+import argparse
 from pathlib import Path
 
+from setup.cli.commands.clean import CleanCommand
 from setup.components.agents import AgentsComponent
 
 REPO_SKILLS = (Path(__file__).resolve().parents[2] / ".claude" / "skills").resolve()
@@ -38,3 +40,15 @@ def test_uninstall_keeps_other_skills(tmp_path, monkeypatch):
     assert component.uninstall()
 
     assert sorted(p.name for p in skills.iterdir()) == ["agent-mine", "learned", "my-skill"]
+
+
+def test_clean_removes_only_skill_links(tmp_path, monkeypatch):
+    _installed(tmp_path, monkeypatch)
+    skills = tmp_path / ".claude" / "skills"
+    (skills / "agent-mine").mkdir()
+    (skills / "README.md").write_text("mine", encoding="utf-8")
+    args = argparse.Namespace(install_dir=tmp_path / ".claude", dry_run=False, force=False)
+
+    CleanCommand(args).clean_superclaude()
+
+    assert sorted(p.name for p in skills.iterdir()) == ["README.md", "agent-mine"]
