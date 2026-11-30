@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/version-7.0.0-blue" alt="Version">
   <img src="https://img.shields.io/badge/agents-19-orange" alt="Agents">
   <img src="https://img.shields.io/badge/skills-43-green" alt="Skills">
-  <img src="https://img.shields.io/badge/commands-27-purple" alt="Commands">
+  <img src="https://img.shields.io/badge/commands-26-purple" alt="Commands">
   <img src="https://img.shields.io/badge/modes-6-teal" alt="Modes">
   <img src="https://img.shields.io/badge/python_core-2800_lines-red" alt="Core">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="License">
@@ -12,7 +12,7 @@
   <a href="https://sonarcloud.io/summary/new_code?id=tony363_superclaude"><img src="https://sonarcloud.io/api/project_badges/measure?project=tony363_superclaude&metric=coverage" alt="Coverage"></a>
 </p>
 
-**A config-first meta-framework for Claude Code that provides 19 specialized agent personas (5 core + 7 traits + 7 extensions), 27 structured commands, 43 skills, and comprehensive MCP integration with quality-driven iterative workflows.**
+**A config-first meta-framework for Claude Code that provides 19 specialized agent personas (5 core + 7 traits + 7 extensions), 26 structured commands, 43 skills, and comprehensive MCP integration with quality-driven iterative workflows.**
 
 SuperClaude transforms Claude Code into a powerful development platform with specialized agent prompts, signal-based loop orchestration, and multi-model consensus capabilities. The core interface is markdown and YAML configuration files, with a Python orchestration layer for advanced workflows including quality gates, termination detection, and PAL MCP integration.
 
@@ -27,7 +27,6 @@ SuperClaude transforms Claude Code into a powerful development platform with spe
 - [Core API Reference](#core-api-reference)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
-- [Dashboard](#dashboard)
 - [Agent System](#agent-system)
 - [Command System](#command-system)
 - [Loop Orchestration](#loop-orchestration)
@@ -50,7 +49,7 @@ SuperClaude is a meta-prompt framework that enhances Claude Code with:
 
 - **19 Specialized Agents**: 5 core + 7 composable traits + 7 domain extensions (tiered architecture)
 - **43 Active Skills**: 8 agent personas + 26 command workflows + 6 GitNexus code intelligence + 3 utility skills
-- **27 Structured Commands**: analyze, implement, test, design, document, and more
+- **26 Structured Commands**: analyze, implement, test, design, document, and more
 - **6 Framework Modes**: normal, brainstorming, introspection, task_management, token_efficiency, orchestration
 - **MCP Integration**: PAL (11 tools), Rube (500+ apps via Composio, including web search)
 - **Quality Gates**: KISS, Purity, SOLID, and Let It Crash validators with iterative quality loop
@@ -67,7 +66,7 @@ SuperClaude is a meta-prompt framework that enhances Claude Code with:
 SuperClaude v7.0.0 is a **config-first hybrid framework**:
 
 - **Markdown Agent Personas**: Each agent is a self-contained markdown file with YAML frontmatter
-- **YAML Configuration**: 6 configuration files for agents, commands, quality, models, MCP, and framework settings
+- **YAML Configuration**: `config/superclaud.yaml` for framework settings and `commands/index.yaml` for the command registry
 - **Python Orchestration**: Loop orchestrator, quality assessment, PAL integration, and skill learning
 - **Portable**: Works with any Claude Code instance
 - **Extensible**: Add agents by creating markdown files
@@ -98,7 +97,7 @@ SuperClaude v7.0.0 is a **config-first hybrid framework**:
 
 ### Command System
 
-27 structured commands with consistent patterns:
+26 structured commands with consistent patterns:
 
 ```
 /sc:analyze      - Static analysis, security review, performance bottlenecks
@@ -125,7 +124,6 @@ SuperClaude v7.0.0 is a **config-first hybrid framework**:
 /sc:mcp          - MCP orchestration hub (PAL + Rube)
 /sc:code-review  - Multi-model consensus code review
 /sc:research     - Deep research with web search + consensus
-/sc:eda          - Exploratory data analysis and visualization
 /sc:evaluate     - LLM pipeline evaluation with judge scoring
 /sc:push         - Multi-remote git push with selective filtering
 ```
@@ -143,22 +141,22 @@ flowchart TB
     end
 
     subgraph Runtime["Claude Code Runtime"]
-        CLAUDE["CLAUDE.md<br/>Master System Prompt"]
-        SELECT["Agent Selection<br/>Semantic Matching + Weights"]
+        CLAUDE["~/.claude/CLAUDE.md<br/>imports CLAUDE_CORE.md + rules"]
+        SELECT["Agent Selection<br/>select_agent.py weighted scoring"]
         EXEC["Task Execution"]
     end
 
     subgraph Config["Configuration Layer"]
         AGENTS[("agents/<br/>5 core + 7 traits + 7 ext")]
         COMMANDS[("commands/<br/>16 templates")]
-        SKILLS[(".claude/skills/<br/>38 skills")]
-        YAML[("config/<br/>6 YAML files")]
+        SKILLS[(".claude/skills/<br/>43 skills")]
+        YAML[("config/<br/>superclaud.yaml")]
     end
 
     subgraph Core["Core Orchestration (Python)"]
         direction TB
         LOOP["LoopOrchestrator<br/>Max 5 iterations"]
-        QUALITY["QualityAssessor<br/>9 dimensions"]
+        QUALITY["QualityAssessor<br/>evidence_gate.py score"]
         TERM["Termination Detection<br/>5 conditions"]
         PALINT["PAL Integration<br/>Signal generation"]
         LEARN["Skill Learning<br/>Pattern extraction"]
@@ -167,6 +165,12 @@ flowchart TB
     subgraph MCP["MCP Integrations"]
         PAL["PAL MCP<br/>11 tools"]
         RUBE["Rube MCP<br/>500+ apps"]
+    end
+
+    subgraph Rust["Rust workspace: crates/ (not called by the Python loop)"]
+        RUNTIME["superclaude-runtime<br/>loop runner, selector, hooks"]
+        DAEMON["superclaude-daemon<br/>gRPC :50051"]
+        RCORE["superclaude-core<br/>config + inventory readers"]
     end
 
     REQ --> CLAUDE
@@ -182,29 +186,32 @@ flowchart TB
     PALINT <--> PAL
     EXEC <--> RUBE
     Config --> Runtime
+    RCORE -.->|reads| YAML
 
     style User fill:#e8f5e9
     style Runtime fill:#e3f2fd
     style Config fill:#fff3e0
     style Core fill:#fce4ec
     style MCP fill:#f3e5f5
+    style Rust fill:#eceff1
 ```
 
 ### File-Based Configuration
 
 SuperClaude uses a layered file-based architecture:
 
-1. **CLAUDE.md** - Master system prompt loaded by Claude Code
-2. **agents/index.yaml** - Agent registry with triggers, categories, and selection weights
+1. **Framework docs** (`CLAUDE_CORE.md`, `RULES_CRITICAL.md`, `FLAGS.md`, ...) - Copied to `~/.claude/` and imported by `~/.claude/CLAUDE.md` on install
+2. **SuperClaude/** + **setup/** - Installer CLI (`python -m SuperClaude install`)
 3. **agents/core/*.md** - 5 core agent persona prompts
 4. **agents/traits/*.md** - 7 composable behavior modifier prompts
 5. **agents/extensions/*.md** - 7 domain specialist prompts
 6. **commands/index.yaml** - Command registry with flags and aliases
 7. **commands/*.md** - 16 command templates
-8. **config/*.yaml** - 6 configuration files
+8. **config/superclaud.yaml** - Framework settings (read by the Rust crates)
 9. **core/*.py** - Python orchestration modules
 10. **mcp/*.md** - MCP integration guides
 11. **.claude/skills/** - 43 Claude Code skills
+12. **crates/** - Rust workspace (runtime, gRPC daemon, config readers); not called by the Python loop
 
 ---
 
@@ -217,8 +224,8 @@ SuperClaude v7.0.0 includes a Python orchestration layer in `core/` for advanced
 | Module | Lines | Purpose |
 |--------|-------|---------|
 | `loop_orchestrator.py` | ~410 | Manages iterative improvement with quality gates |
-| `quality_assessment.py` | ~265 | 9-dimension quality scoring with evidence collection |
-| `pal_integration.py` | ~175 | PAL MCP signal generation (review, debug, validation) |
+| `quality_assessment.py` | ~265 | Evidence-based quality scoring (wraps `evidence_gate.py`) |
+| `pal_integration.py` | ~175 | PAL MCP signal generation (review, final validation) |
 | `types.py` | ~150 | Core type definitions (TerminationReason, LoopConfig, etc.) |
 | `metrics.py` | ~225 | Callback-based metrics protocol and emitters |
 | `skill_learning_integration.py` | ~550 | Skill extraction from successful executions |
@@ -436,14 +443,6 @@ class PALReviewSignal:
     ) -> dict[str, Any]
 
     @staticmethod
-    def generate_debug_signal(
-        iteration: int,
-        termination_reason: str,
-        score_history: list[float],
-        model: str = "gpt-5",
-    ) -> dict[str, Any]
-
-    @staticmethod
     def generate_final_validation_signal(
         changed_files: list[str],
         quality_assessment: QualityAssessment,
@@ -488,17 +487,19 @@ cd SuperClaude
 git submodule add https://github.com/Tony363/SuperClaude.git SuperClaude
 ```
 
-### Setup Claude Code
+### Install into Claude Code
 
-Add to your project's `.claude/settings.json`:
+From the repo root (Python 3.10+):
 
-```json
-{
-  "systemPromptFiles": ["SuperClaude/CLAUDE.md"]
-}
+```bash
+python -m SuperClaude install                    # asks which components to install into ~/.claude
+python -m SuperClaude install --list-components  # core, agents, commands, modes, mcp, mcp_docs
+python -m SuperClaude install --dry-run          # preview the plan
 ```
 
-Or copy `CLAUDE.md` to your project root.
+The installer backs up `~/.claude`, copies the framework docs (`CLAUDE_CORE.md`, `RULES_*.md`, `FLAGS.md`, ...) and the core agents into it, and adds `@` imports for the docs to `~/.claude/CLAUDE.md`. Use `update`, `uninstall`, `backup` and `clean` the same way.
+
+The `/sc:*` commands are the skills in `.claude/skills/`, which Claude Code loads when you run it inside this repo.
 
 ### Optional: Python Dependencies
 
@@ -620,53 +621,6 @@ Claude: [Invokes mcp__pal__codereview for multi-model code review]
 
 ---
 
-## Dashboard
-
-SuperClaude includes a native desktop dashboard for visualizing and controlling the agentic framework.
-
-### Features
-
-- **Feature Inventory** - Browse all 19 agents, 24 commands, 38 skills, and 6 behavioral modes
-- **Live Monitor** - Real-time execution tracking with event streaming, heartbeat indicator, and quality score visualization
-- **Execution Control** - Start, stop, pause, and resume executions with configurable parameters; expandable detail panel with 5 tabs (Run Instructions, Execution Log, Files Changed, Quality Breakdown, Execution Tree)
-- **Execution Tree** - Visual tree of iterations, tool calls, and subagent spawns built from streaming events
-- **Diff Viewer** - Inline diff display for Edit/Write tool invocations showing before/after changes
-- **Historical Metrics** - View past session data, event timelines, and performance trends
-
-### Quick Start
-
-```bash
-# Terminal 1: Start the daemon
-cargo run -p superclaude-daemon
-
-# Terminal 2: Launch the dashboard
-cd crates/dashboard
-cargo tauri dev
-```
-
-The dashboard window will open showing the Feature Inventory page. Navigate using the sidebar to access Monitor, Control, and History views.
-
-### Building for Production
-
-```bash
-cd crates/dashboard
-cargo tauri build
-
-# Output packages:
-# - Debian/Ubuntu: target/release/bundle/deb/superclaude-dashboard_*.deb
-# - Universal Linux: target/release/bundle/appimage/superclaude-dashboard_*.AppImage
-```
-
-### System Requirements
-
-- **OS**: Linux (tested on Manjaro/Arch, Ubuntu 22.04+)
-- **Dependencies**: webkit2gtk-4.1, libappindicator-gtk3, librsvg
-- **Runtime**: SuperClaude daemon running on port 50051
-
-See [Dashboard README](crates/dashboard/README.md) for detailed usage guide.
-
----
-
 ## Agent System
 
 ### Core Agents (5)
@@ -711,48 +665,7 @@ Domain-specialist agents for deep expertise:
 
 ### Agent Selection Algorithm
 
-Agents are selected using weighted semantic matching:
-
-```mermaid
-flowchart TD
-    START["User Request"] --> PARSE["Parse Keywords & Context"]
-
-    PARSE --> TRIGGER{"Exact Trigger<br/>Match?"}
-    TRIGGER -->|"Yes (0.35)"| CORE{"Core<br/>Agent?"}
-    TRIGGER -->|"No"| CATEGORY{"Category<br/>Match?"}
-
-    CORE -->|"Yes"| USE_CORE["Load Core Agent<br/>(5 available)"]
-    CORE -->|"No"| USE_EXT["Load Trait/Extension<br/>(14 available)"]
-
-    CATEGORY -->|"Yes (0.25)"| CAT_SELECT["Select from Category"]
-    CATEGORY -->|"No"| DESC{"Description<br/>Match?"}
-
-    DESC -->|"Yes (0.20)"| DESC_SELECT["Score by Description"]
-    DESC -->|"No"| TOOL{"Tool<br/>Match?"}
-
-    TOOL -->|"Yes (0.20)"| TOOL_SELECT["Match Required Tools"]
-    TOOL -->|"No"| FILE{"File<br/>Context?"}
-
-    FILE -->|".py files"| PYTHON["Python Expert"]
-    FILE -->|".ts/.js"| TS["TypeScript Pro"]
-    FILE -->|".go files"| GO["Golang Pro"]
-    FILE -->|".rs files"| RUST["Rust Engineer"]
-    FILE -->|"Other"| GENERAL["General Purpose"]
-
-    USE_CORE --> EXEC["Execute Task"]
-    USE_EXT --> EXEC
-    CAT_SELECT --> EXEC
-    DESC_SELECT --> EXEC
-    TOOL_SELECT --> EXEC
-    PYTHON --> EXEC
-    TS --> EXEC
-    GO --> EXEC
-    RUST --> EXEC
-    GENERAL --> EXEC
-
-    style START fill:#4caf50,color:#fff
-    style EXEC fill:#2196f3,color:#fff
-```
+`select_agent.py` reads the frontmatter of every agent under `agents/`, scores each one, and picks the highest score.
 
 **Selection Weights (from `select_agent.py`):**
 
@@ -787,15 +700,18 @@ Each command is a markdown file with YAML frontmatter:
 ---
 name: implement
 description: Feature implementation with quality gates
-aliases: [build, create, develop]
-flags: [--loop, --tests, --docs, --pal-review, --consensus]
-evidence_required: true
+category: workflow
+complexity: standard
+mcp-servers: [pal, rube]
+requires_evidence: true
 ---
 
 # Implement Command
 
 [Structured implementation methodology...]
 ```
+
+Aliases and flags for each command are listed in `commands/index.yaml`.
 
 ### Command Execution Flow
 
@@ -824,9 +740,6 @@ sequenceDiagram
 
             alt Score >= 70
                 O-->>C: QUALITY_MET
-            else Oscillation/Stagnation
-                O->>P: Generate debug signal
-                O-->>C: Terminate
             else Continue
                 O->>P: Generate review signal
                 P-->>O: PAL feedback
@@ -869,7 +782,6 @@ sequenceDiagram
 | mcp | mcp-orchestrate | No | --pal, --rube, --consensus |
 | code-review | review, cr | No | --models, --consensus |
 | research | deep-research | No | --depth, --sources |
-| eda | data-analysis | No | --format, --output |
 | evaluate | eval, judge | No | --dataset, --judge-model |
 | push | git-push | No | --remotes, --exclude |
 
@@ -1159,67 +1071,9 @@ Skills are invoked via:
 
 ## Quality System
 
-SuperClaude uses a 9-dimension quality scoring system with automated actions:
+The `--loop` quality gate adds up evidence points with `evidence_gate.py` (see the points table under [QualityAssessor](#qualityassessor)) and compares the total to the thresholds below.
 
-```mermaid
-flowchart LR
-    subgraph Dimensions["9 Quality Dimensions"]
-        C["Correctness<br/>25%"]
-        CO["Completeness<br/>20%"]
-        P["Performance<br/>10%"]
-        M["Maintainability<br/>10%"]
-        S["Security<br/>10%"]
-        SC["Scalability<br/>10%"]
-        T["Testability<br/>10%"]
-        U["Usability<br/>5%"]
-        PAL["PAL Review<br/>0%*"]
-    end
-
-    subgraph Bands["Quality Bands"]
-        E["90+ Excellent"]
-        G["70-89 Good"]
-        A["50-69 Acceptable"]
-        P2["30-49 Poor"]
-        F["0-29 Failing"]
-    end
-
-    subgraph Actions["Auto-Actions"]
-        FT["Fast-track<br/>Skip review"]
-        AP["Approve<br/>Complete task"]
-        IT["Iterate<br/>Loop continues"]
-        ES["Escalate<br/>Human review"]
-        BL["Block<br/>Reject output"]
-    end
-
-    Dimensions -->|"Weighted<br/>Average"| Bands
-    E --> FT
-    G --> AP
-    A --> IT
-    P2 --> ES
-    F --> BL
-
-    style E fill:#4caf50,color:#fff
-    style G fill:#8bc34a
-    style A fill:#ffeb3b
-    style P2 fill:#ff9800,color:#fff
-    style F fill:#f44336,color:#fff
-```
-
-*PAL Review: Dynamic weight when `--pal-review` enabled
-
-### Quality Dimensions
-
-| Dimension | Weight | Indicators |
-|-----------|--------|------------|
-| Correctness | 25% | Tests pass, no runtime errors, output validation |
-| Completeness | 20% | Feature coverage, edge cases, documentation |
-| Performance | 10% | Time/space complexity, resource usage |
-| Maintainability | 10% | Readability, modularity, naming conventions |
-| Security | 10% | Input validation, authentication, data protection |
-| Scalability | 10% | Architecture patterns, database design, caching |
-| Testability | 10% | Unit tests, integration tests, test quality |
-| Usability | 5% | UI consistency, error messages, accessibility |
-| PAL Review | 0%* | External code review score (dynamic weight) |
+`config/superclaud.yaml` also lists nine dimension weights (correctness, completeness, performance, ...), but only the Rust crates read them; the Python loop does not use them.
 
 ### Evidence Requirements
 
@@ -1596,7 +1450,7 @@ class LoopResult:
 
 ## Configuration
 
-SuperClaude uses 6 YAML configuration files:
+Framework settings live in one file, read by `crates/superclaude-core` (Rust):
 
 ### config/superclaud.yaml
 
@@ -1616,11 +1470,6 @@ agents:
   parallel_execution: true
   default_timeout: 300
 
-commands:
-  prefix: "/sc:"
-  discovery_path: SuperClaude/Commands
-  cache_ttl: 3600
-
 quality:
   enabled: true
   default_threshold: 70.0
@@ -1636,6 +1485,13 @@ quality:
     usability: 0.05
     pal_review: 0.00  # Dynamic when enabled
 
+worktree:
+  enabled: true
+  base_dir: .worktrees
+  max_worktrees: 10
+  cleanup_age_days: 7
+  integration_branch: integration
+
 mcp_servers:
   enabled: true
   timeout: 300
@@ -1644,22 +1500,10 @@ mcp_servers:
     pal:
       enabled: true
       models: [gpt-5, claude-opus-4.1, gemini-2.5-pro]
-
-triggers:
-  mode_triggers:
-    brainstorming: [explore, brainstorm, "figure out", "not sure"]
-    introspection: ["analyze my reasoning", reflect, meta-cognitive]
-  agent_triggers:
-    communicator: [debug, error, broken, "not working", explain]
-    optimizer: [refactor, "improve code", "clean up", optimize]
-
-workflows:
-  default_workflow: [analyze, plan, implement, test, document]
-  debug_workflow: [reproduce, analyze, isolate, fix, verify]
 ```
 
-Quality dimensions, model routing, and consensus policies are configured at runtime:
-- Quality dimensions and weights are in `config/superclaud.yaml` (quality section)
+Not configured here:
+- The Python `--loop` takes its settings from the JSON context passed to `loop_entry.py` (`LoopConfig` defaults: 3 iterations, threshold 70)
 - Model routing is handled by PAL MCP (`mcp__pal__listmodels` at runtime)
 - Agent selection is filesystem-based (`agents/core/`, `agents/traits/`, `agents/extensions/`)
 
@@ -1669,7 +1513,8 @@ Quality dimensions, model routing, and consensus policies are configured at runt
 
 ```
 SuperClaude/
-├── CLAUDE.md                    # Master system prompt
+├── CLAUDE_CORE.md               # Core prompt; the installer imports it from ~/.claude/CLAUDE.md
+├── RULES_*.md, FLAGS.md, ...    # Other prompt docs the installer copies
 ├── README.md                    # This file
 ├── CONTRIBUTING.md              # Contribution guidelines
 ├── CHANGELOG.md                 # Version history
@@ -1697,7 +1542,6 @@ SuperClaude/
 │       └── learned/             # Auto-learned skills
 │
 ├── agents/
-│   ├── index.yaml               # Agent registry
 │   ├── core/                    # 5 core agent prompts
 │   │   ├── architect.md
 │   │   ├── developer.md
@@ -1712,15 +1556,14 @@ SuperClaude/
 │   │   ├── principles-enforced.md
 │   │   ├── mcp-pal-enabled.md
 │   │   └── mcp-rube-enabled.md
-│   ├── extensions/              # 7 domain specialist prompts
-│   │   ├── typescript-react-expert.md
-│   │   ├── python-expert.md
-│   │   ├── golang-expert.md
-│   │   ├── rust-expert.md
-│   │   ├── kubernetes-specialist.md
-│   │   ├── data-engineer.md
-│   │   └── ml-engineer.md
-│   └── DEPRECATED/              # Archived agents from previous versions (25 files)
+│   └── extensions/              # 7 domain specialist prompts
+│       ├── typescript-react-expert.md
+│       ├── python-expert.md
+│       ├── golang-expert.md
+│       ├── rust-expert.md
+│       ├── kubernetes-specialist.md
+│       ├── data-engineer.md
+│       └── ml-engineer.md
 │
 ├── commands/
 │   ├── index.yaml               # Command registry
@@ -1745,27 +1588,13 @@ SuperClaude/
 │   └── skill_persistence.py
 │
 ├── SuperClaude/
-│   └── Orchestrator/            # SDK-based orchestration
-│       ├── __init__.py
-│       ├── evidence.py          # Evidence collection
-│       ├── events_hooks.py      # Event hook integration
-│       ├── hooks.py             # SDK hook integration
-│       ├── loop_runner.py       # Agentic loop runner
-│       ├── quality.py           # Quality assessment
-│       └── obsidian_hooks.py    # Obsidian vault sync hooks
+│   └── __main__.py              # CLI: python -m SuperClaude install|update|uninstall|backup|clean
 │
-├── crates/                         # Rust workspace
-│   ├── dashboard/               # Tauri v2 desktop dashboard (Leptos WASM frontend)
-│   │   └── frontend/src/
-│   │       ├── components/      # UI: sidebar, execution_detail, execution_tree, diff_view, ...
-│   │       ├── pages/           # inventory, monitor, control, history
-│   │       └── state/           # Reactive signals (AppState, ExecutionTree, DTOs)
+├── crates/                      # Rust workspace (not called by the Python loop)
 │   ├── proto/                   # Protobuf/gRPC service definitions
 │   ├── superclaude-core/        # Shared domain types and utilities
 │   ├── superclaude-daemon/      # gRPC daemon (port 50051)
-│   ├── superclaude-runtime/     # Rust runtime: agent selector, obsidian vault, loop runner, registry
-│   ├── hangman-game/            # Hangman game example
-│   └── snake-game/              # Snake game example
+│   └── superclaude-runtime/     # Rust runtime: agent selector, obsidian vault, loop runner, registry
 │
 ├── setup/                          # Installation and setup system
 │   ├── cli/                     # CLI commands (install, update, backup, clean, uninstall)
@@ -1791,7 +1620,6 @@ SuperClaude/
 │   ├── scripts/                 # Script unit tests
 │   ├── setup/                   # Setup/installer tests
 │   ├── skills/                  # Skill tests
-│   ├── orchestrator/            # Orchestrator tests
 │   ├── loop/                    # Loop tests
 │   ├── mcp/                     # MCP integration tests
 │   ├── e2e/                     # End-to-end tests
@@ -1799,44 +1627,44 @@ SuperClaude/
 │   └── fixtures/                # Test data
 │
 ├── Docs/                        # Documentation
-│   ├── claude-code-reference.md # Claude Code reference guide
 │   ├── quality-gates.md
 │   └── README.md
 │
-└── archive/                     # Archived Python SDK (v5)
+├── scripts/                     # CI helpers: autofix, findings, evals, validators
+├── benchmarks/                  # Benchmark runner
+├── evals/                       # Eval definitions (tests.yaml, e2e_apps.yaml)
+├── templates/workflows/         # CI workflow templates (go, node, python, rust)
+└── .github/                     # 20 workflows and their scripts
 ```
 
 ---
 
 ## GitHub Workflows
 
-SuperClaude includes 23 GitHub Actions workflows for CI/CD, AI-powered review, and automation:
+SuperClaude includes 20 GitHub Actions workflows for CI/CD, AI-powered review, and automation:
 
 | Workflow | File | Trigger | Purpose |
 |----------|------|---------|---------|
 | CI | `ci.yml` | Push/PR | Linting, tests, validation |
-| AI Code Review | `ai-review.yml` | PR opened | PAL MCP consensus code review |
-| PAL Consensus Review | `pal-consensus-review.yml` | PR | Multi-model consensus code review |
+| AI Code Review | `ai-code-review.yml` | PR / issue comment | Consolidated AI review, consensus and autofix (advisory) |
+| PAL Consensus Review | `pal-consensus-review.yml` | Manual | Multi-model consensus code review |
 | Nightly Code Review | `nightly-review.yml` | Cron (2 AM UTC) | Proactive quality monitoring with autofix |
-| Claude Review Phase 1 | `claude-review-phase1.yml` | PR | Initial AI review pass |
-| Claude Review Phase 2 | `claude-review-phase2.yml` | PR | Deep AI review pass |
-| Claude Review Phase 3 | `claude-review-phase3.yml` | PR opened | Draft PR creation with AI suggestions |
 | AI Issue Triage | `ai-issue-triage.yml` | Issue opened | Auto-label and categorize issues |
 | Issue to PR | `issue-to-pr.yml` | Issue labeled | Auto-generate PR from issue |
 | AI Review Cost Monitor | `ai-review-cost-monitor.yml` | Cron (6h) / workflow_run | Track AI spend, budget alerts ($50/day, $1000/month) |
-| Nightly Docs Update | `nightly-docs-update.yml` | Cron (4 AM UTC) | Detect code changes, update docs via Claude CLI |
+| Nightly Docs Update | `nightly-docs-update.yml` | Cron (5 AM UTC) | Detect code changes, update docs via Claude CLI |
 | Update Architecture | `update-architecture.yml` | Push/Manual | Auto-update ARCHITECTURE.md |
 | AI Release Notes | `release-notes.yml` | Release created | Generate structured release notes |
 | Commit Notifications | `commit-notifications.yml` | Push to main | Slack notifications via Rube MCP |
-| Security | `security.yml` | Push/PR | Security scanning |
+| Security | `security.yml` | Push/PR/Weekly | Security scanning |
 | Autonomous Code Scanner | `autonomous-code-scanner.yml` | Cron/Manual | Proactive code scanning with autofix |
 | GitNexus Impact | `gitnexus-impact.yml` | PR | PR impact analysis via GitNexus |
 | Package Publish | `package-publish.yml` | Release/Manual | PyPI package publishing |
 | Package Test | `package-test.yml` | Push/PR | Package installation and import testing |
-| Stochastic Evals | `stochastic-evals.yml` | Manual | LLM evaluation runs |
-| E2E App Generation | `e2e-app-generation.yml` | Manual | End-to-end app generation tests |
-| README Quality Check | `readme-quality-check.yml` | PR | Documentation quality validation |
-| Claude Code Action | `claude.yml` | PR | Claude Code integration |
+| Stochastic Evals | `stochastic-evals.yml` | Push/PR/Manual | LLM evaluation runs |
+| E2E App Generation | `e2e-app-generation.yml` | Weekly (Mon 4 AM UTC)/Manual | End-to-end app generation tests |
+| README Quality Check | `readme-quality-check.yml` | Push/PR | Documentation quality validation |
+| Claude Code Action | `claude.yml` | Issue/PR comments and reviews | Claude Code integration |
 
 All AI workflows use the **dual-provider pattern**: AWS Bedrock (primary) with Anthropic API fallback.
 
@@ -1852,10 +1680,11 @@ Create a new agent in `agents/extensions/`:
 ---
 name: my-custom-agent
 description: Brief description of the agent's purpose
+tier: extension
 category: custom
 triggers: [keyword1, keyword2, keyword3]
 tools: [Read, Write, Edit, Bash, Grep, Glob]
-priority: 5
+priority: 2
 ---
 
 # My Custom Agent
@@ -1894,20 +1723,12 @@ You are an expert in [domain] specializing in [specialty].
 - [ ] Documentation updated
 ```
 
-### Register the Agent
+### Validate the Agent
 
-Add to `agents/index.yaml`:
+Agents are discovered from their frontmatter; there is no registry file. Check the new file with:
 
-```yaml
-extended:
-  custom-category:
-    description: "Custom agents"
-    priority: 6
-    agents:
-      - name: my-custom-agent
-        file: extended/custom-category/my-custom-agent.md
-        triggers: [keyword1, keyword2]
-        priority: 5
+```bash
+python scripts/validate_agents.py --verbose
 ```
 
 ### Create Matching Skill
@@ -1976,5 +1797,5 @@ MIT License - see [LICENSE](LICENSE) for details.
 <p align="center">
   <strong>SuperClaude v7.0.0</strong><br>
   Config-First Meta-Framework for Claude Code<br>
-  <em>19 Agents (5 Core + 7 Traits + 7 Extensions) | 43 Skills | 27 Commands | 6 Modes | Quality-Driven Loops</em>
+  <em>19 Agents (5 Core + 7 Traits + 7 Extensions) | 43 Skills | 26 Commands | 6 Modes | Quality-Driven Loops</em>
 </p>
