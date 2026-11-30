@@ -12,6 +12,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+from setup.components.agents import AgentsComponent
 from setup.services.settings import SettingsService
 from setup.utils.logger import get_logger
 from setup.utils.ui import (
@@ -221,7 +222,7 @@ class CleanCommand:
         """Clean SuperClaude-specific artifacts (skills, hooks, runtime dirs, metadata).
 
         Removes:
-        - Skill directories matching sc-*/agent-* prefixes or known names
+        - Skill links created by the agents component (other skills are left alone)
         - Hook files installed by SuperClaude
         - superclaude/ runtime directory
         - feedback/ directory
@@ -230,33 +231,19 @@ class CleanCommand:
         """
         success = True
 
-        # -- Skills --
+        # -- Skills: only the links the agents component created --
         skills_dir = self.install_dir / "skills"
         if skills_dir.exists():
-            sc_prefixes = ("sc-", "agent-")
-            known_skill_dirs = ("ask", "ask-multi", "learned", "scripts")
-
-            for item in list(skills_dir.iterdir()):
-                if item.is_dir() and (
-                    item.name.startswith(sc_prefixes) or item.name in known_skill_dirs
-                ):
-                    if not self.dry_run:
-                        try:
-                            shutil.rmtree(item)
-                            self.cleaned_items.append(f"Skill: {item.name}")
-                            display_success(f"  Removed skill directory: {item.name}")
-                        except Exception as e:
-                            self.failed_items.append(f"skills/{item.name}: {e!s}")
-                            display_error(f"  Failed to remove skill {item.name}: {e}")
-                            success = False
-                    else:
-                        display_info(f"  [DRY RUN] Would remove skill directory: {item.name}")
-                elif item.is_file() and item.name == "README.md":
-                    if not self.dry_run:
-                        item.unlink()
-                        self.cleaned_items.append("Skill: README.md")
-                    else:
-                        display_info("  [DRY RUN] Would remove skills/README.md")
+            for source in AgentsComponent.source_skill_dirs():
+                link = skills_dir / source.name
+                if not link.is_symlink():
+                    continue
+                if self.dry_run:
+                    display_info(f"  [DRY RUN] Would remove skill link: {link.name}")
+                    continue
+                link.unlink()
+                self.cleaned_items.append(f"Skill: {link.name}")
+                display_success(f"  Removed skill link: {link.name}")
 
             # Remove skills/ if empty
             if not self.dry_run:

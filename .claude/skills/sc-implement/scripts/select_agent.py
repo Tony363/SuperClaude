@@ -81,7 +81,7 @@ def find_superclaude_root() -> Path:
         if (parent / "CLAUDE.md").exists():
             return parent
     # Fallback to script's great-great-grandparent
-    return Path(__file__).parent.parent.parent.parent.parent
+    return current.parent.parent.parent.parent.parent
 
 
 SUPERCLAUDE_ROOT = find_superclaude_root()

@@ -22,7 +22,7 @@ class AgentsComponent(Component):
         return {
             "name": "agents",
             "version": __version__,
-            "description": "14 specialized AI agents with domain expertise and intelligent routing",
+            "description": "Core agent personas, plus links to the SuperClaude skills (sc-* commands)",
             "category": "agents",
         }
 
@@ -47,6 +47,7 @@ class AgentsComponent(Component):
         success = super()._install(config)
 
         if success:
+            self._link_skills()
             # Run post-install setup
             success = self._post_install()
 
@@ -83,47 +84,52 @@ class AgentsComponent(Component):
             self.logger.error(f"Failed to complete agents post-install: {e}")
             return False
 
-    # Known SuperClaude skill directory prefixes and names
+    # SuperClaude skills: sc-*/agent-* directories plus these (learned/ holds user data, so it stays)
     KNOWN_SKILL_PREFIXES = ("sc-", "agent-")
-    KNOWN_SKILL_DIRS = ("ask", "ask-multi", "learned", "scripts")
+    KNOWN_SKILL_DIRS = ("ask", "ask-multi")
+
+    @classmethod
+    def source_skill_dirs(cls) -> list[Path]:
+        """Skill directories this checkout ships in .claude/skills/."""
+        skills_root = (Path(__file__).parent.parent.parent / ".claude" / "skills").resolve()
+        return sorted(
+            d
+            for d in skills_root.iterdir()
+            if (d / "SKILL.md").is_file()
+            and (d.name.startswith(cls.KNOWN_SKILL_PREFIXES) or d.name in cls.KNOWN_SKILL_DIRS)
+        )
+
+    def _link_skills(self) -> None:
+        """Link each skill into <install_dir>/skills/ so Claude Code loads it in every project.
+
+        Links, not copies: the skills' scripts find core/ and agents/ through this checkout.
+        """
+        skills_dir = self.install_dir / "skills"
+        skills_dir.mkdir(parents=True, exist_ok=True)
+        for source in self.source_skill_dirs():
+            target = skills_dir / source.name
+            if target.is_symlink():
+                target.unlink()
+            elif target.exists():
+                raise FileExistsError(
+                    f"{target} exists and is not a SuperClaude skill link; move it and re-run install"
+                )
+            target.symlink_to(source, target_is_directory=True)
 
     def _uninstall_skills(self) -> int:
-        """Remove SuperClaude-installed skill directories, preserving user-created skills.
-
-        Only removes directories matching known SC prefixes (sc-*, agent-*) or
-        known names. Preserves any user-created skill directories.
+        """Remove the skill links _link_skills created; never touch any other skill.
 
         Returns:
-            Number of skill directories removed
+            Number of skill links removed
         """
-        import shutil
-
         skills_dir = self.install_dir / "skills"
         removed = 0
-
-        if not skills_dir.exists():
-            return 0
-
-        for item in list(skills_dir.iterdir()):
-            if not item.is_dir():
-                # Remove README.md at skills root if it exists
-                if item.name == "README.md":
-                    if self.file_manager.remove_file(item):
-                        self.logger.debug("Removed skills/README.md")
-                continue
-
-            should_remove = (
-                item.name.startswith(self.KNOWN_SKILL_PREFIXES)
-                or item.name in self.KNOWN_SKILL_DIRS
-            )
-
-            if should_remove:
-                try:
-                    shutil.rmtree(item)
-                    removed += 1
-                    self.logger.debug(f"Removed skill directory: {item.name}")
-                except Exception as e:
-                    self.logger.warning(f"Could not remove skill directory {item.name}: {e}")
+        for source in self.source_skill_dirs():
+            target = skills_dir / source.name
+            if target.is_symlink():
+                target.unlink()
+                removed += 1
+                self.logger.debug(f"Removed skill link: {source.name}")
 
         # Remove skills/ dir itself if now empty
         try:
@@ -360,19 +366,14 @@ class AgentsComponent(Component):
         if not self.get_installed_version():
             errors.append("Agents component not registered in metadata")
 
-        # Check if at least some standard agents are present
-        expected_agents = [
-            "software-architect.md",
-            "security-engineer.md",
-            "educator.md",
+        if not self.component_files:
+            errors.append(f"No agent files found in {self._get_source_dir()}")
+
+        skills_dir = self.install_dir / "skills"
+        unlinked = [
+            s.name for s in self.source_skill_dirs() if (skills_dir / s.name).resolve() != s
         ]
-
-        missing_core_agents = []
-        for agent in expected_agents:
-            if agent not in self.component_files:
-                missing_core_agents.append(agent)
-
-        if missing_core_agents:
-            errors.append(f"Missing core agent files: {missing_core_agents}")
+        if unlinked:
+            errors.append(f"Skills not linked from this checkout: {unlinked}")
 
         return len(errors) == 0, errors

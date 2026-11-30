@@ -12,9 +12,9 @@
     "commands": {
       "name": "commands",
       "version": "6.0.0-alpha",
-      "description": "SuperClaude slash command definitions",
+      "description": "The sc-* command skills (linked by the agents component)",
       "category": "commands",
-      "dependencies": ["core"],
+      "dependencies": ["core", "agents"],
       "enabled": true,
       "required_tools": []
     },
@@ -48,7 +48,7 @@
     "agents": {
       "name": "agents",
       "version": "6.0.0-alpha",
-      "description": "14 specialized AI agents with domain expertise and intelligent routing",
+      "description": "Core agent personas, plus links to the SuperClaude skills (sc-* commands)",
       "category": "agents",
       "dependencies": ["core"],
       "enabled": true,
