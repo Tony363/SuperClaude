@@ -91,6 +91,8 @@ exclude = [
     "build",
     "dist",
 ]
+# Newer ruff also formats code blocks in Markdown files; keep the gate on Python code.
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
