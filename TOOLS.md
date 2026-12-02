@@ -53,7 +53,10 @@ Multi-model consensus and analysis:
 | `mcp__pal__codereview` | Systematic code review | PR reviews, security audits |
 | `mcp__pal__precommit` | Git change validation | Pre-commit checks |
 | `mcp__pal__debug` | Root cause analysis | Complex bugs |
+| `mcp__pal__challenge` | Critical thinking | Push back on assumptions |
+| `mcp__pal__apilookup` | API documentation lookup | Current SDK/API information |
 | `mcp__pal__listmodels` | Show available models | Model selection |
+| `mcp__pal__clink` | External AI CLI linking | Connect to Gemini, Codex, etc. |
 
 **Usage Example (Consensus):**
 ```python
