@@ -201,7 +201,7 @@ def select_files(scope: str, repo_root: Path, max_files: int, max_loc: int) -> L
     return selected_files
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Select files for nightly code review")
     parser.add_argument(
         "--scope",
