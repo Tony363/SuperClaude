@@ -29,6 +29,17 @@ PROTECTED_PATTERNS = [
 
 
 def is_protected(file_path: str) -> bool:
+    """Check if a file path matches any protected patterns.
+
+    Protected files are excluded from type hint application to preserve
+    sensitive or framework-critical code.
+
+    Args:
+        file_path: The file path to check against protected patterns.
+
+    Returns:
+        True if the file path matches any protected pattern, False otherwise.
+    """
     for pattern in PROTECTED_PATTERNS:
         if file_path.startswith(pattern) or f"/{pattern}" in file_path:
             return True
@@ -95,6 +106,25 @@ def normalize_import(imp: str) -> list[str]:
 
 
 def apply_type_hints(suggestions_path: str) -> dict:
+    """Apply type hint suggestions from a JSON file to source code.
+
+    Reads a suggestions file containing function signatures with type hints,
+    locates matching functions in source files using AST, and applies the
+    typed signatures. Handles multi-line function definitions, preserves
+    async qualifiers, and validates syntax with py_compile before persisting
+    changes. Reverts files that fail compilation validation.
+
+    Args:
+        suggestions_path: Path to the JSON file containing type hint suggestions.
+            Expected format: {"functions_annotated": [{"file": str, "function": str,
+            "typed_signature": str, "imports_needed": [str]}, ...]}
+
+    Returns:
+        A dictionary with keys:
+            - files_modified: Number of files successfully modified.
+            - functions_applied: Total number of function signatures updated.
+            - files_reverted: Number of files reverted due to compilation failure.
+    """
     with open(suggestions_path) as f:
         data = json.load(f)
 
@@ -228,6 +258,12 @@ def apply_type_hints(suggestions_path: str) -> dict:
 
 
 def main():
+    """Execute the type hints application workflow.
+
+    Loads type hint suggestions from a JSON file (default:
+    /tmp/type-hints-suggestions.json) and applies them to source files.
+    Prints a summary of modifications, updates, and reversions to stdout.
+    """
     suggestions_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/type-hints-suggestions.json"
 
     if not Path(suggestions_path).exists():
