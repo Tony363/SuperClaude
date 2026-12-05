@@ -212,6 +212,17 @@ If you spot issues with the autofix:
 
 
 def main():
+    """Parse arguments and generate autofix PR content for all eligible categories.
+
+    Loads fix plans and autofix results from the specified directories, generates
+    Markdown PR descriptions for each category with autofix-eligible findings, and
+    writes them to the output directory. Only processes categories with findings that
+    passed safety validation checks.
+
+    Raises:
+        SystemExit: If fix plans directory or autofix results file do not exist,
+            or if autofix results cannot be loaded.
+    """
     parser = argparse.ArgumentParser(description="Generate autofix PR content (Phase 2)")
     parser.add_argument(
         "--fix-plans-dir",
