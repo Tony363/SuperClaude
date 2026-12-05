@@ -344,6 +344,25 @@ def apply_autofix_to_category(category: str, fix_plans_dir: Path) -> Dict[str, A
 
 
 def main():
+    """Execute the autofix application engine with comprehensive safety checks.
+
+    Parses command-line arguments, loads fix plan JSON files for specified categories,
+    applies deterministic fixes to eligible files with multi-pass validation, and writes
+    results to JSON output. Processes only the 'quality' category in Phase 2A unless a
+    specific category is provided.
+
+    Safety checks performed per file:
+      1. File validation (exists, readable, in allowlist, in repo, within LOC limit)
+      2. Fix application (dispatched from fix-type registry)
+      3. Idempotency verification (multi-pass stabilization)
+      4. Python syntax validation
+      5. Git diff verification (formatting-only changes)
+
+    Rollbacks to HEAD on critical failures (idempotency or syntax check).
+
+    Raises:
+        SystemExit: Exit code 1 if fix plans directory not found or any files failed autofix.
+    """
     parser = argparse.ArgumentParser(description="Apply autofix with safety checks (Phase 2)")
     parser.add_argument(
         "--fix-plans-dir",
