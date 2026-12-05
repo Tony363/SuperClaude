@@ -211,7 +211,7 @@ If you spot issues with the autofix:
     return pr_desc
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Generate autofix PR content (Phase 2)")
     parser.add_argument(
         "--fix-plans-dir",
