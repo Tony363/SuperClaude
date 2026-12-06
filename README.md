@@ -499,7 +499,7 @@ python -m SuperClaude install --dry-run          # preview the plan
 
 The installer backs up `~/.claude`, copies the framework docs (`CLAUDE_CORE.md`, `RULES_*.md`, `FLAGS.md`, ...) and the core agents into it, and adds `@` imports for the docs to `~/.claude/CLAUDE.md`. Use `update`, `uninstall`, `backup` and `clean` the same way.
 
-The `agents` component (which `commands` pulls in) also links the skills in `.claude/skills/`, including the 26 `sc-*` command skills, into `~/.claude/skills/`, so they load in every project. The links point at this checkout: keep it where it is, or re-run the installer after moving it. On Windows, creating them needs Developer Mode or admin rights.
+The `commands` component links the skills in `.claude/skills/`, including the 26 `sc-*` command skills, into `~/.claude/skills/`, so they load in every project. The links point at this checkout: keep it where it is, or re-run the installer after moving it. On Windows, creating them needs Developer Mode or admin rights.
 
 ### Optional: Python Dependencies
 

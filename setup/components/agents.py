@@ -22,7 +22,7 @@ class AgentsComponent(Component):
         return {
             "name": "agents",
             "version": __version__,
-            "description": "Core agent personas, plus links to the SuperClaude skills (sc-* commands)",
+            "description": "Core agent personas",
             "category": "agents",
         }
 
@@ -47,7 +47,6 @@ class AgentsComponent(Component):
         success = super()._install(config)
 
         if success:
-            self._link_skills()
             # Run post-install setup
             success = self._post_install()
 
@@ -83,63 +82,6 @@ class AgentsComponent(Component):
         except Exception as e:
             self.logger.error(f"Failed to complete agents post-install: {e}")
             return False
-
-    # SuperClaude skills: sc-*/agent-* directories plus these (learned/ holds user data, so it stays)
-    KNOWN_SKILL_PREFIXES = ("sc-", "agent-")
-    KNOWN_SKILL_DIRS = ("ask", "ask-multi")
-
-    @classmethod
-    def source_skill_dirs(cls) -> list[Path]:
-        """Skill directories this checkout ships in .claude/skills/."""
-        skills_root = (Path(__file__).parent.parent.parent / ".claude" / "skills").resolve()
-        return sorted(
-            d
-            for d in skills_root.iterdir()
-            if (d / "SKILL.md").is_file()
-            and (d.name.startswith(cls.KNOWN_SKILL_PREFIXES) or d.name in cls.KNOWN_SKILL_DIRS)
-        )
-
-    def _link_skills(self) -> None:
-        """Link each skill into <install_dir>/skills/ so Claude Code loads it in every project.
-
-        Links, not copies: the skills' scripts find core/ and agents/ through this checkout.
-        """
-        skills_dir = self.install_dir / "skills"
-        skills_dir.mkdir(parents=True, exist_ok=True)
-        for source in self.source_skill_dirs():
-            target = skills_dir / source.name
-            if target.is_symlink():
-                target.unlink()
-            elif target.exists():
-                raise FileExistsError(
-                    f"{target} exists and is not a SuperClaude skill link; move it and re-run install"
-                )
-            target.symlink_to(source, target_is_directory=True)
-
-    def _uninstall_skills(self) -> int:
-        """Remove the skill links _link_skills created; never touch any other skill.
-
-        Returns:
-            Number of skill links removed
-        """
-        skills_dir = self.install_dir / "skills"
-        removed = 0
-        for source in self.source_skill_dirs():
-            target = skills_dir / source.name
-            if target.is_symlink():
-                target.unlink()
-                removed += 1
-                self.logger.debug(f"Removed skill link: {source.name}")
-
-        # Remove skills/ dir itself if now empty
-        try:
-            if skills_dir.exists() and not any(skills_dir.iterdir()):
-                skills_dir.rmdir()
-                self.logger.debug("Removed empty skills directory")
-        except Exception as e:
-            self.logger.warning(f"Could not remove skills directory: {e}")
-
-        return removed
 
     # Known SuperClaude agent subdirectories
     KNOWN_AGENT_SUBDIRS = ("core", "traits", "extensions", "DEPRECATED")
@@ -233,11 +175,6 @@ class AgentsComponent(Component):
                     self.logger.debug("Removed empty agents directory")
             except Exception as e:
                 self.logger.warning(f"Could not remove agents directory: {e}")
-
-            # Remove SuperClaude skill directories
-            skills_removed = self._uninstall_skills()
-            if skills_removed:
-                self.logger.info(f"Removed {skills_removed} skill directories")
 
             # Remove superclaude/ runtime directory
             self._uninstall_superclaude_dir()
@@ -368,12 +305,5 @@ class AgentsComponent(Component):
 
         if not self.component_files:
             errors.append(f"No agent files found in {self._get_source_dir()}")
-
-        skills_dir = self.install_dir / "skills"
-        unlinked = [
-            s.name for s in self.source_skill_dirs() if (skills_dir / s.name).resolve() != s
-        ]
-        if unlinked:
-            errors.append(f"Skills not linked from this checkout: {unlinked}")
 
         return len(errors) == 0, errors

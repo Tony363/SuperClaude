@@ -12,9 +12,9 @@
     "commands": {
       "name": "commands",
       "version": "6.0.0-alpha",
-      "description": "The sc-* command skills (linked by the agents component)",
+      "description": "The SuperClaude skills (sc-* commands, agent-*, ask), linked from this checkout",
       "category": "commands",
-      "dependencies": ["core", "agents"],
+      "dependencies": ["core"],
       "enabled": true,
       "required_tools": []
     },
@@ -48,7 +48,7 @@
     "agents": {
       "name": "agents",
       "version": "6.0.0-alpha",
-      "description": "Core agent personas, plus links to the SuperClaude skills (sc-* commands)",
+      "description": "Core agent personas",
       "category": "agents",
       "dependencies": ["core"],
       "enabled": true,
