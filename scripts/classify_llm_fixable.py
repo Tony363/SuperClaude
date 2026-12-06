@@ -137,7 +137,7 @@ def classify_findings(fix_plans_dir: Path, max_fixes: int) -> dict[str, Any]:
     }
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="Classify findings eligible for LLM-generated fixes (Phase 3)"
     )
