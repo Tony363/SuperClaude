@@ -12,7 +12,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
-from setup.components.agents import AgentsComponent
+from setup.components.commands import CommandsComponent
 from setup.services.settings import SettingsService
 from setup.utils.logger import get_logger
 from setup.utils.ui import (
@@ -222,7 +222,7 @@ class CleanCommand:
         """Clean SuperClaude-specific artifacts (skills, hooks, runtime dirs, metadata).
 
         Removes:
-        - Skill links created by the agents component (other skills are left alone)
+        - Skill links created by install (other skills are left alone)
         - Hook files installed by SuperClaude
         - superclaude/ runtime directory
         - feedback/ directory
@@ -231,13 +231,10 @@ class CleanCommand:
         """
         success = True
 
-        # -- Skills: only the links the agents component created --
+        # -- Skills: only the links install created --
         skills_dir = self.install_dir / "skills"
         if skills_dir.exists():
-            for source in AgentsComponent.source_skill_dirs():
-                link = skills_dir / source.name
-                if not link.is_symlink():
-                    continue
+            for link in CommandsComponent.skill_links(skills_dir):
                 if self.dry_run:
                     display_info(f"  [DRY RUN] Would remove skill link: {link.name}")
                     continue

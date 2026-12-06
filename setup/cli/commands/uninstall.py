@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import PROJECT_ROOT
+from ...components.commands import CommandsComponent
 from ...core.registry import ComponentRegistry
 from ...services.files import FileService
 from ...services.settings import SettingsService
@@ -556,12 +557,12 @@ def display_component_details(component: str, info: dict[str, Any]) -> dict[str,
             "description": "Core framework files, hooks, and runtime data in ~/.claude/",
         },
         "commands": {
-            "files": "commands/sc/*.md (skills)",
-            "description": "SuperClaude commands/skills in ~/.claude/skills/sc-*/",
+            "files": "skills/sc-*, agent-*, ask* (links)",
+            "description": "SuperClaude skill links in ~/.claude/skills/",
         },
         "agents": {
             "files": "agents/*.md",
-            "description": "Specialized AI agents in ~/.claude/agents/, skills, and superclaude/",
+            "description": "Specialized AI agents in ~/.claude/agents/ and superclaude/",
         },
         "mcp": {
             "files": "MCP server configurations in .claude.json",
@@ -864,6 +865,11 @@ def cleanup_installation_directory(install_dir: Path, args: argparse.Namespace) 
                     logger.debug(f"Removed directory: {dirname}")
                 except Exception as e:
                     logger.warning(f"Could not remove {dirname}: {e}")
+
+        # Skill links, also those left by an agents-only install from before commands owned them
+        for link in CommandsComponent.skill_links(install_dir / "skills"):
+            link.unlink()
+            logger.debug(f"Removed skill link: {link.name}")
 
         # Remove conditional directories (backups, logs) unless --keep-* flags
         for dirname, keep_flag in CONDITIONAL_DIRS.items():

@@ -8,6 +8,7 @@ from typing import Any
 from setup import __version__
 
 from ..core.base import Component
+from ..utils.security import SecurityValidator
 
 
 class CommandsComponent(Component):
@@ -22,7 +23,7 @@ class CommandsComponent(Component):
         return {
             "name": "commands",
             "version": __version__,
-            "description": "The sc-* command skills (linked by the agents component)",
+            "description": "The SuperClaude skills (sc-* commands, agent-*, ask), linked from this checkout",
             "category": "commands",
         }
 
@@ -42,15 +43,17 @@ class CommandsComponent(Component):
     def _install(self, config: dict[str, Any]) -> bool:
         """Install commands component.
 
-        In v7, commands are skills installed by the agents component.
-        This only migrates legacy commands and registers metadata.
+        In v7, commands are skills: this links them into ~/.claude/skills/,
+        migrates legacy commands and registers metadata.
         """
-        self.logger.info("Installing SuperClaude command definitions...")
+        self.logger.info("Installing SuperClaude command skills...")
+
+        # First, so a skill name that is already taken stops the install before it changes anything
+        self._link_skills()
 
         # Check for and migrate existing commands from old location
         self._migrate_existing_commands()
 
-        self.logger.info("Commands are now skills — no source files to copy")
         return self._post_install()
 
     def _post_install(self) -> bool:
@@ -75,6 +78,93 @@ class CommandsComponent(Component):
             return False
 
         return True
+
+    # SuperClaude skills: sc-*/agent-* directories plus these (learned/ holds user data, so it stays)
+    KNOWN_SKILL_PREFIXES = ("sc-", "agent-")
+    KNOWN_SKILL_DIRS = ("ask", "ask-multi")
+    SKILLS_ROOT = (Path(__file__).parent.parent.parent / ".claude" / "skills").resolve()
+
+    @classmethod
+    def _is_skill_name(cls, name: str) -> bool:
+        return name.startswith(cls.KNOWN_SKILL_PREFIXES) or name in cls.KNOWN_SKILL_DIRS
+
+    @classmethod
+    def source_skill_dirs(cls) -> list[Path]:
+        """Skill directories this checkout ships in .claude/skills/."""
+        return sorted(
+            d
+            for d in cls.SKILLS_ROOT.iterdir()
+            if (d / "SKILL.md").is_file() and cls._is_skill_name(d.name)
+        )
+
+    @classmethod
+    def skill_links(cls, skills_dir: Path) -> list[Path]:
+        """The links install made in skills_dir, including ones to skills this checkout no longer has.
+
+        Each resolves to the same-named skill folder in this checkout; a user's own links don't.
+        """
+        if not skills_dir.is_dir():
+            return []
+        return sorted(
+            p
+            for p in skills_dir.iterdir()
+            if p.is_symlink()
+            and cls._is_skill_name(p.name)
+            and p.resolve() == cls.SKILLS_ROOT / p.name
+        )
+
+    def _link_skills(self) -> None:
+        """Link each skill into <install_dir>/skills/ so Claude Code loads it in every project.
+
+        Links, not copies: the skills' scripts find core/ and agents/ through this checkout.
+        Checks every name before changing anything, and replaces only its own or broken links.
+        """
+        skills_dir = self.install_dir / "skills"
+        sources = self.source_skill_dirs()
+        ours = self.skill_links(skills_dir)
+        # exists() is False for a broken link, such as one left from before the checkout moved
+        taken = [t for t in (skills_dir / s.name for s in sources) if t.exists() and t not in ours]
+        if taken:
+            raise FileExistsError(
+                "Not replacing what is not a link to this checkout's skills: "
+                + ", ".join(f"{t} -> {t.readlink()}" if t.is_symlink() else str(t) for t in taken)
+                + ". Move it, or uninstall from the checkout it links to, then re-run install"
+            )
+        shipped = {s.name for s in sources}
+        for link in ours:  # links to skills this checkout no longer ships
+            if link.name not in shipped:
+                link.unlink()
+        skills_dir.mkdir(parents=True, exist_ok=True)
+        for source in sources:
+            target = skills_dir / source.name
+            if target in ours:  # already right; leave it
+                continue
+            if target.is_symlink():  # a broken link
+                target.unlink()
+            target.symlink_to(source, target_is_directory=True)
+        self.logger.info(f"Linked {len(sources)} skills into {skills_dir}")
+
+    def _uninstall_skills(self) -> int:
+        """Remove the links install made; never touch any other skill.
+
+        Returns:
+            Number of skill links removed
+        """
+        skills_dir = self.install_dir / "skills"
+        links = self.skill_links(skills_dir)
+        for link in links:
+            link.unlink()
+            self.logger.debug(f"Removed skill link: {link.name}")
+
+        # Remove skills/ dir itself if now empty
+        try:
+            if skills_dir.exists() and not any(skills_dir.iterdir()):
+                skills_dir.rmdir()
+                self.logger.debug("Removed empty skills directory")
+        except Exception as e:
+            self.logger.warning(f"Could not remove skills directory: {e}")
+
+        return len(links)
 
     def uninstall(self) -> bool:
         """Uninstall commands component"""
@@ -129,6 +219,11 @@ class CommandsComponent(Component):
             except Exception as e:
                 self.logger.warning(f"Could not remove commands directory: {e}")
 
+            # Remove the skill links
+            skills_removed = self._uninstall_skills()
+            if skills_removed:
+                self.logger.info(f"Removed {skills_removed} skill links")
+
             # Update metadata to remove commands component
             try:
                 if self.settings_manager.is_component_installed("commands"):
@@ -151,7 +246,7 @@ class CommandsComponent(Component):
 
     def get_dependencies(self) -> list[str]:
         """Get dependencies"""
-        return ["core", "agents"]  # the commands are skills, which the agents component links
+        return ["core"]
 
     def update(self, config: dict[str, Any]) -> bool:
         """Update commands component"""
@@ -213,11 +308,7 @@ class CommandsComponent(Component):
             return False
 
     def validate_installation(self) -> tuple[bool, list[str]]:
-        """Validate commands component installation.
-
-        In v7, commands are skills installed by the agents component.
-        Validation only checks metadata registration.
-        """
+        """Validate commands component installation: its registration and the skill links."""
         errors = []
 
         # Check metadata registration
@@ -231,18 +322,24 @@ class CommandsComponent(Component):
                     f"Version mismatch: installed {installed_version}, expected {expected_version}"
                 )
 
+        skills_dir = self.install_dir / "skills"
+        unlinked = [
+            s.name for s in self.source_skill_dirs() if (skills_dir / s.name).resolve() != s
+        ]
+        if unlinked:
+            errors.append(f"Skills not linked from this checkout: {unlinked}")
+
         return len(errors) == 0, errors
 
     def validate_prerequisites(self, installSubPath: Path | None = None) -> tuple[bool, list[str]]:
-        """No prerequisites — v7 commands are skills installed by the agents component."""
-        return True, []
+        """Check the folder the skill links go into, as other components check their targets."""
+        return SecurityValidator.validate_installation_target(self.install_dir / "skills")
 
     def _get_source_dir(self) -> Path | None:
         """Get source directory for command files.
 
-        In v7, /sc: commands are defined as skills (.claude/skills/sc-*/)
-        and are installed by the agents component. This component is retained
-        for backward compatibility but has no source files to install.
+        In v7, /sc: commands are skills (.claude/skills/), which this component
+        links rather than copies, so it has no source files to copy.
         """
         return None
 
