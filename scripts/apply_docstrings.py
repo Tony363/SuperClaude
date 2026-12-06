@@ -200,7 +200,7 @@ def apply_docstrings(suggestions_path: str) -> dict:
     }
 
 
-def main():
+def main() -> None:
     suggestions_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/documentation-suggestions.json"
 
     if not Path(suggestions_path).exists():
