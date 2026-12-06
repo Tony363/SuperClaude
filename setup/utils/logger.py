@@ -73,7 +73,7 @@ class Logger:
 
         # Custom formatter with colors
         class ColorFormatter(logging.Formatter):
-            def format(self, record):
+            def format(self, record: logging.LogRecord) -> str:
                 # Color mapping
                 colors = {
                     "DEBUG": Colors.WHITE,
@@ -183,7 +183,7 @@ class Logger:
             if hasattr(console_handler, "formatter"):
                 original_format = console_handler.formatter.format
 
-                def success_format(record):
+                def success_format(record: logging.LogRecord) -> str:
                     return f"{Colors.GREEN}[✓] {record.getMessage()}{Colors.RESET}"
 
                 console_handler.formatter.format = success_format

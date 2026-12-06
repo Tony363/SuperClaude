@@ -21,7 +21,7 @@ except ImportError:
             self.message = message
             super().__init__(message)
 
-    def validate(instance, schema):
+    def validate(instance: Any, schema: dict[str, Any]) -> None:
         """Dummy validation function"""
         # Basic type checking only
         if "type" in schema:
