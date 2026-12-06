@@ -212,6 +212,23 @@ If you spot issues with the autofix:
 
 
 def main():
+    """Parse arguments and generate autofix PR content from fix plans and results.
+
+    This script processes fix plan JSON files and autofix results to generate
+    Markdown-formatted PR descriptions for code change PRs. Each PR description
+    includes safety validation details, finding summaries, and review instructions.
+
+    Args:
+        None. Arguments are parsed from command-line input.
+
+    Returns:
+        None. Writes PR content files to the specified output directory and
+        prints status messages to stdout.
+
+    Raises:
+        SystemExit: If required input directories/files do not exist or if
+            loading JSON files fails.
+    """
     parser = argparse.ArgumentParser(description="Generate autofix PR content (Phase 2)")
     parser.add_argument(
         "--fix-plans-dir",
