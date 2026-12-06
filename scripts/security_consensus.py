@@ -184,7 +184,7 @@ def estimate_cost(input_tokens: int, output_tokens: int) -> float:
     return round(input_cost + output_cost, 2)
 
 
-def main():
+def main() -> None:
     """Main entry point for security consensus validation."""
     findings_path = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/high-severity.json")
     output_path = Path(sys.argv[2] if len(sys.argv) > 2 else "/tmp/consensus-results.json")
