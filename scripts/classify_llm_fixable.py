@@ -138,6 +138,17 @@ def classify_findings(fix_plans_dir: Path, max_fixes: int) -> dict[str, Any]:
 
 
 def main():
+    """Parse arguments and classify findings eligible for LLM-generated fixes.
+
+    Reads normalized fix plans from the specified directory, identifies findings
+    that meet LLM-fixability criteria, sorts them by severity and confidence,
+    and writes the selected findings to an output JSON file. Prints a summary
+    of results to stdout.
+
+    Raises:
+        SystemExit: With code 1 if the fix plans directory does not exist,
+            or code 2 if no findings are eligible for LLM fix, or code 0 otherwise.
+    """
     parser = argparse.ArgumentParser(
         description="Classify findings eligible for LLM-generated fixes (Phase 3)"
     )
