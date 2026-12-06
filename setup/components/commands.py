@@ -130,11 +130,15 @@ class CommandsComponent(Component):
                 + ", ".join(f"{t} -> {t.readlink()}" if t.is_symlink() else str(t) for t in taken)
                 + ". Move it, or uninstall from the checkout it links to, then re-run install"
             )
-        for link in ours:
-            link.unlink()
+        shipped = {s.name for s in sources}
+        for link in ours:  # links to skills this checkout no longer ships
+            if link.name not in shipped:
+                link.unlink()
         skills_dir.mkdir(parents=True, exist_ok=True)
         for source in sources:
             target = skills_dir / source.name
+            if target in ours:  # already right; leave it
+                continue
             if target.is_symlink():  # a broken link
                 target.unlink()
             target.symlink_to(source, target_is_directory=True)

@@ -557,7 +557,7 @@ def display_component_details(component: str, info: dict[str, Any]) -> dict[str,
             "description": "Core framework files, hooks, and runtime data in ~/.claude/",
         },
         "commands": {
-            "files": "commands/sc/*.md (skills)",
+            "files": "skills/sc-*, agent-*, ask* (links)",
             "description": "SuperClaude skill links in ~/.claude/skills/",
         },
         "agents": {
