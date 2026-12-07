@@ -29,6 +29,18 @@ PROTECTED_PATTERNS = [
 
 
 def is_protected(file_path: str) -> bool:
+    """Check if a file path matches any protected patterns.
+
+    Protected files are excluded from docstring modifications for safety,
+    including workflow configurations, secrets, core agent modules, and
+    CLAUDE system files.
+
+    Args:
+        file_path: The file path to check against protected patterns.
+
+    Returns:
+        True if the file path matches a protected pattern, False otherwise.
+    """
     for pattern in PROTECTED_PATTERNS:
         if file_path.startswith(pattern) or f"/{pattern}" in file_path:
             return True
@@ -104,6 +116,21 @@ def format_docstring(docstring: str, indent: str) -> list[str]:
 
 
 def apply_docstrings(suggestions_path: str) -> dict:
+    """Apply Google-style docstrings from a suggestions JSON to source files.
+
+    Reads docstring suggestions from a JSON file, locates functions in source
+    files using AST parsing, and inserts docstrings for functions that don't
+    already have them. Validates each modified file with py_compile and reverts
+    changes on compilation failure.
+
+    Args:
+        suggestions_path: Path to the JSON file containing docstring suggestions.
+
+    Returns:
+        A dictionary with keys 'files_modified', 'docstrings_inserted',
+        'files_reverted', and 'skipped_existing' tracking the results of the
+        application process.
+    """
     with open(suggestions_path) as f:
         data = json.load(f)
 
@@ -201,6 +228,12 @@ def apply_docstrings(suggestions_path: str) -> dict:
 
 
 def main():
+    """Execute the docstring application workflow.
+
+    Loads docstring suggestions from a JSON file (provided as command-line
+    argument or defaulting to /tmp/documentation-suggestions.json) and applies
+    them to source files. Prints a summary of the operations performed.
+    """
     suggestions_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/documentation-suggestions.json"
 
     if not Path(suggestions_path).exists():
