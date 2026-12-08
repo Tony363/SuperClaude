@@ -257,6 +257,18 @@ def run_single_test(
 
 
 def main() -> int:
+    """Execute the stochastic agent evaluation workflow.
+
+    Parses command-line arguments, loads test configuration, and orchestrates the
+    evaluation of one or more agents across multiple runs. Saves individual test
+    results and computes aggregate pass rates against a configurable threshold.
+
+    Args:
+        None
+
+    Returns:
+        Exit code (0 for success, 1 for configuration or execution errors).
+    """
     parser = argparse.ArgumentParser(description="Run stochastic agent evaluations locally")
     parser.add_argument(
         "--runs",
