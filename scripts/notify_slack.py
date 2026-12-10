@@ -174,7 +174,7 @@ def send_slack_notification(message: str) -> bool:
     return False
 
 
-def main():
+def main() -> None:
     """Main entry point - reads environment variables and sends notification."""
     notify_kind = os.environ.get("NOTIFY_KIND", "scanner")
 

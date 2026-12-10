@@ -222,7 +222,7 @@ def generate_fix_plan(category: str, findings: List[Dict[str, Any]]) -> Dict[str
     }
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Normalize and categorize code review findings")
     parser.add_argument("--findings", type=Path, required=True, help="Review findings JSON file")
     parser.add_argument(
