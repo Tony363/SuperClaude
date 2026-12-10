@@ -29,6 +29,14 @@ PROTECTED_PATTERNS = [
 
 
 def is_protected(file_path: str) -> bool:
+    """Check if a file path matches any protected patterns.
+
+    Args:
+        file_path: The file path to validate against protected patterns.
+
+    Returns:
+        True if the file path is protected and should not be modified, False otherwise.
+    """
     for pattern in PROTECTED_PATTERNS:
         if file_path.startswith(pattern) or f"/{pattern}" in file_path:
             return True
@@ -104,6 +112,20 @@ def format_docstring(docstring: str, indent: str) -> list[str]:
 
 
 def apply_docstrings(suggestions_path: str) -> dict:
+    """Apply Google-style docstrings to source files from a suggestions JSON file.
+
+    Reads a JSON file containing function documentation suggestions, validates that
+    target files exist and are not protected, and inserts docstrings into functions
+    that lack them. Each modified file is validated with py_compile and reverted on
+    compilation failure.
+
+    Args:
+        suggestions_path: Path to the JSON file containing documentation suggestions.
+
+    Returns:
+        A dictionary with keys 'files_modified', 'docstrings_inserted', 'files_reverted',
+        and 'skipped_existing' containing counts for each operation performed.
+    """
     with open(suggestions_path) as f:
         data = json.load(f)
 
@@ -201,6 +223,14 @@ def apply_docstrings(suggestions_path: str) -> dict:
 
 
 def main():
+    """Execute the docstring application workflow.
+
+    Loads documentation suggestions from a JSON file (default: /tmp/documentation-suggestions.json)
+    and applies them to source files. Prints a summary report of all operations performed.
+
+    Raises:
+        SystemExit: If the suggestions file does not exist.
+    """
     suggestions_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/documentation-suggestions.json"
 
     if not Path(suggestions_path).exists():
