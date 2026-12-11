@@ -383,6 +383,18 @@ def process_category(category: str, pr_content_dir: Path) -> bool:
 
 
 def main():
+    """Parse arguments and create or update nightly review PRs.
+
+    Processes PR categories in suggestion-only mode (Phase 1) or autofix mode
+    (Phase 2). For each category, checks if an open PR exists and updates it,
+    otherwise creates a new PR. Respects the maximum PR limit per run.
+
+    Args:
+        None. Parses command-line arguments internally.
+
+    Raises:
+        SystemExit: If the PR content directory does not exist.
+    """
     parser = argparse.ArgumentParser(description="Create or update nightly review PRs")
     parser.add_argument(
         "--pr-content-dir",
