@@ -202,6 +202,15 @@ def select_files(scope: str, repo_root: Path, max_files: int, max_loc: int) -> L
 
 
 def main():
+    """Execute the scope selector tool to determine files for code review.
+
+    Parses command-line arguments, identifies the git repository root, selects files
+    based on the specified scope strategy and budget constraints, and outputs the
+    results to a JSON file.
+
+    Raises:
+        SystemExit: If the current directory is not a git repository.
+    """
     parser = argparse.ArgumentParser(description="Select files for nightly code review")
     parser.add_argument(
         "--scope",

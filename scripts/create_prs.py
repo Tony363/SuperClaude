@@ -383,6 +383,19 @@ def process_category(category: str, pr_content_dir: Path) -> bool:
 
 
 def main():
+    """Parse arguments and create or update nightly review PRs.
+
+    Processes code review suggestions or autofix changes by creating new PRs or
+    updating existing ones (idempotent). Respects maximum PR limits and operates
+    in one of two modes:
+
+    - Phase 1 (Suggestion-only): Creates PRs with code review suggestions across
+      security, quality, performance, and tests categories.
+    - Phase 2 (Autofix): Creates PRs with actual code changes (currently quality
+      category only).
+
+    Summary statistics are printed upon completion.
+    """
     parser = argparse.ArgumentParser(description="Create or update nightly review PRs")
     parser.add_argument(
         "--pr-content-dir",
