@@ -426,7 +426,7 @@ class StatusSpinner:
         """Start spinner in background thread"""
         import threading
 
-        def spin():
+        def spin() -> None:
             while self.spinning:
                 char = self.chars[self.current % len(self.chars)]
                 print(

@@ -382,7 +382,7 @@ def process_category(category: str, pr_content_dir: Path) -> bool:
         return create_pr_with_gh(category, branch_name, pr_content_file)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Create or update nightly review PRs")
     parser.add_argument(
         "--pr-content-dir",
