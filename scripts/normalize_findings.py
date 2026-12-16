@@ -223,6 +223,23 @@ def generate_fix_plan(category: str, findings: List[Dict[str, Any]]) -> Dict[str
 
 
 def main():
+    """Execute the finding normalization and categorization workflow.
+
+    Loads code review findings from a JSON file, filters by confidence threshold and
+    actionability, groups findings by category, and generates fix plans with Phase 2
+    autofix eligibility markers. Creates output JSON files for each category.
+
+    The workflow:
+    1. Loads findings from the specified findings file
+    2. Filters findings by confidence threshold and actionability
+    3. Groups findings by category (security, quality, performance, tests)
+    4. Ranks findings by severity and confidence
+    5. Marks findings as autofix-eligible based on fix type registry criteria
+    6. Generates and writes fix plan JSON files to the output directory
+
+    Raises:
+        SystemExit: If the findings file cannot be loaded or parsed.
+    """
     parser = argparse.ArgumentParser(description="Normalize and categorize code review findings")
     parser.add_argument("--findings", type=Path, required=True, help="Review findings JSON file")
     parser.add_argument(
