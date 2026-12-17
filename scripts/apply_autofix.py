@@ -343,7 +343,7 @@ def apply_autofix_to_category(category: str, fix_plans_dir: Path) -> Dict[str, A
     return results
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Apply autofix with safety checks (Phase 2)")
     parser.add_argument(
         "--fix-plans-dir",
