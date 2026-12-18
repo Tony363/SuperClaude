@@ -344,6 +344,20 @@ def apply_autofix_to_category(category: str, fix_plans_dir: Path) -> Dict[str, A
 
 
 def main():
+    """Execute the autofix application engine with safety checks across categories.
+
+    Parses command-line arguments to determine which fix plan categories to process,
+    applies autofix to eligible findings with comprehensive safety validation, and
+    writes results to a JSON output file. Processes only the 'quality' category in
+    Phase 2A unless a specific category is specified.
+
+    Args:
+        None. Arguments are parsed from sys.argv.
+
+    Raises:
+        SystemExit: Exit code 1 if fix plans directory not found or if any files
+            failed autofix processing.
+    """
     parser = argparse.ArgumentParser(description="Apply autofix with safety checks (Phase 2)")
     parser.add_argument(
         "--fix-plans-dir",
