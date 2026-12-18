@@ -19,6 +19,11 @@ except ImportError:
 
 class READMEQualityChecker:
     def __init__(self):
+        """Initialize the README quality checker.
+
+        Sets up the list of README files to check and initializes the results
+        dictionary with empty checks and an overall score of 0.
+        """
         self.readme_files = ["README.md", "README-zh.md", "README-ja.md"]
         self.results = {
             "structure_consistency": [],
