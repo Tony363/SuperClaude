@@ -163,6 +163,16 @@ For complex suggestions requiring architectural changes:
 
 
 def main():
+    """Parse arguments and generate PR content files from fix plan JSON files.
+
+    Processes fix plan files for each category (security, quality, performance, tests),
+    filters out autofix-eligible findings, and generates markdown PR descriptions
+    containing suggestion blocks. Writes output to markdown files in the specified
+    output directory.
+
+    Raises:
+        SystemExit: If the fix plans directory does not exist.
+    """
     parser = argparse.ArgumentParser(
         description="Generate GitHub commit suggestions from fix plans"
     )
