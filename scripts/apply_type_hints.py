@@ -29,6 +29,14 @@ PROTECTED_PATTERNS = [
 
 
 def is_protected(file_path: str) -> bool:
+    """Check if a file path matches any protected patterns.
+
+    Args:
+        file_path: The file path to validate against protected patterns.
+
+    Returns:
+        True if the file path matches any protected pattern, False otherwise.
+    """
     for pattern in PROTECTED_PATTERNS:
         if file_path.startswith(pattern) or f"/{pattern}" in file_path:
             return True
@@ -95,6 +103,20 @@ def normalize_import(imp: str) -> list[str]:
 
 
 def apply_type_hints(suggestions_path: str) -> dict:
+    """Apply type hint suggestions from a JSON file to source files.
+
+    Reads a suggestions file containing function signatures with type annotations,
+    localizes each function in its source file using AST, replaces the function
+    signature, adds necessary imports, and validates the modified files using
+    py_compile. Reverts files that fail compilation.
+
+    Args:
+        suggestions_path: Path to the JSON file containing type hint suggestions.
+
+    Returns:
+        A dictionary with keys 'files_modified' (int), 'functions_applied' (int),
+        and 'files_reverted' (int) summarizing the application results.
+    """
     with open(suggestions_path) as f:
         data = json.load(f)
 
@@ -228,6 +250,12 @@ def apply_type_hints(suggestions_path: str) -> dict:
 
 
 def main():
+    """Execute the type hints application workflow.
+
+    Loads suggestions from a JSON file (default: /tmp/type-hints-suggestions.json),
+    applies type hints to source files, and prints a summary report. The suggestions
+    file path can be overridden via command-line argument.
+    """
     suggestions_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/type-hints-suggestions.json"
 
     if not Path(suggestions_path).exists():
