@@ -81,7 +81,7 @@ def fixture_root() -> Path:
 # These are automatically discovered by pytest when running tests in those directories.
 
 
-def pytest_pyfunc_call(pyfuncitem):
+def pytest_pyfunc_call(pyfuncitem: pytest.Item) -> bool | None:
     marker = pyfuncitem.keywords.get("asyncio")
     test_func = pyfuncitem.obj
     if marker and inspect.iscoroutinefunction(test_func):

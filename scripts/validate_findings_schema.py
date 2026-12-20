@@ -61,7 +61,7 @@ def validate_findings_file(findings_path: Path) -> tuple[bool, str, dict | None]
     return (len(valid_findings) > 0 or invalid_count == 0, msg, sanitized)
 
 
-def main():
+def main() -> None:
     if len(sys.argv) < 2:
         print(
             "Usage: validate_findings_schema.py <findings.json> [output.json]",
