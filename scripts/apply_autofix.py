@@ -344,6 +344,21 @@ def apply_autofix_to_category(category: str, fix_plans_dir: Path) -> Dict[str, A
 
 
 def main():
+    """Parse arguments and orchestrate autofix application across categories.
+
+    This is the entry point that coordinates the full autofix workflow:
+    1. Validates fix plans directory exists
+    2. Determines categories to process (specific or default to 'quality')
+    3. Applies autofix to each category with safety checks
+    4. Writes results to JSON output file
+    5. Exits with error code if any files failed
+
+    Args:
+        None. Command-line arguments are parsed from sys.argv.
+
+    Raises:
+        SystemExit: With code 1 if fix plans directory doesn't exist or if any files failed autofix.
+    """
     parser = argparse.ArgumentParser(description="Apply autofix with safety checks (Phase 2)")
     parser.add_argument(
         "--fix-plans-dir",
