@@ -27,6 +27,15 @@ def iter_memory_files(root: Path) -> Iterable[tuple[Path, int]]:
 
 
 def main() -> None:
+    """Parse command-line arguments and generate a token usage report for Claude memory files.
+
+    This function expects a Claude installation directory containing Markdown files,
+    scans for all .md files within it, estimates their token counts, and prints a
+    detailed report with per-file and total token estimates.
+
+    Raises:
+        SystemExit: If the specified install directory does not exist.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--install-dir",
