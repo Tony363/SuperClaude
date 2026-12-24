@@ -50,7 +50,7 @@ except ImportError:
 
     class version:
         @staticmethod
-        def parse(version_str: str):
+        def parse(version_str: str) -> SimpleVersion:
             return SimpleVersion(version_str)
 
 

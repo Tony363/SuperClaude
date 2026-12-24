@@ -420,7 +420,7 @@ class CleanCommand:
             return 1
 
 
-def register_parser(subparsers, global_parser):
+def register_parser(subparsers: Any, global_parser: argparse.ArgumentParser) -> argparse.ArgumentParser:
     """Register the clean command parser."""
     parser = subparsers.add_parser(
         "clean",
