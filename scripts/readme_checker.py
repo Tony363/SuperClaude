@@ -27,7 +27,7 @@ class READMEQualityChecker:
             "overall_score": 0,
         }
 
-    def check_structure_consistency(self):
+    def check_structure_consistency(self) -> None:
         """Check structural consistency across README files."""
         print("Checking structure consistency...")
 
@@ -54,7 +54,7 @@ class READMEQualityChecker:
             for file, count in structures.items():
                 print(f"    {file}: {count} headers")
 
-    def check_link_validation(self):
+    def check_link_validation(self) -> None:
         """Check link validity across README files."""
         print("Checking link validity...")
 
@@ -111,7 +111,7 @@ class READMEQualityChecker:
         print(f"    Total links: {total_links}")
         print(f"    Broken links: {broken_count}")
 
-    def check_translation_sync(self):
+    def check_translation_sync(self) -> None:
         """Check translation synchronization across README files."""
         print("Checking translation sync...")
 
@@ -145,7 +145,7 @@ class READMEQualityChecker:
         print(f"  Translation sync: {int(sync_score)}/100")
         print(f"    Max time diff: {round(time_diff / (24 * 3600), 1)} days")
 
-    def generate_report(self):
+    def generate_report(self) -> int:
         """Generate quality report."""
         print("\nGenerating quality report...")
 
@@ -212,7 +212,7 @@ class READMEQualityChecker:
 
         return 0 if overall_score >= 70 else 1
 
-    def run_all_checks(self):
+    def run_all_checks(self) -> int:
         """Run all quality checks."""
         print("Starting README quality checks...\n")
 
