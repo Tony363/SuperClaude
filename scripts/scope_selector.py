@@ -202,6 +202,18 @@ def select_files(scope: str, repo_root: Path, max_files: int, max_loc: int) -> L
 
 
 def main():
+    """Parse arguments and execute the file scope selection workflow.
+
+    This function orchestrates the entire scope selection process:
+    1. Parses command-line arguments for scope, budget limits, and output file
+    2. Determines the git repository root
+    3. Selects files based on the specified scope strategy
+    4. Computes summary statistics
+    5. Writes results to JSON output file
+
+    Raises:
+        SystemExit: If the current directory is not part of a git repository.
+    """
     parser = argparse.ArgumentParser(description="Select files for nightly code review")
     parser.add_argument(
         "--scope",
