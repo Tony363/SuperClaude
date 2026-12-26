@@ -257,6 +257,17 @@ def run_single_test(
 
 
 def main() -> int:
+    """Execute stochastic agent evaluations locally, simulating GitHub Actions workflow.
+
+    Parses command-line arguments, loads test configuration, runs agent evaluations
+    for specified runs, and computes pass rates against the configured threshold.
+
+    Args:
+        None. Arguments are parsed from command line.
+
+    Returns:
+        Exit code (0 for success, 1 for errors).
+    """
     parser = argparse.ArgumentParser(description="Run stochastic agent evaluations locally")
     parser.add_argument(
         "--runs",
