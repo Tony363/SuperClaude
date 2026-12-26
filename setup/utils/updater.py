@@ -66,7 +66,7 @@ class UpdateChecker:
 
         return False
 
-    def save_check_timestamp(self):
+    def save_check_timestamp(self) -> None:
         """Save the current timestamp as last check time"""
         self.CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
 
