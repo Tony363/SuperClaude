@@ -227,7 +227,7 @@ def apply_type_hints(suggestions_path: str) -> dict:
     }
 
 
-def main():
+def main() -> None:
     suggestions_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/type-hints-suggestions.json"
 
     if not Path(suggestions_path).exists():

@@ -201,7 +201,7 @@ class ComponentRegistry:
         resolved = []
         resolving = set()
 
-        def resolve(name: str):
+        def resolve(name: str) -> None:
             if name in resolved:
                 return
 

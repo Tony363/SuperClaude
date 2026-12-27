@@ -162,7 +162,7 @@ For complex suggestions requiring architectural changes:
     return pr_desc
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="Generate GitHub commit suggestions from fix plans"
     )
